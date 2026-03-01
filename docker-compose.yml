@@ -1,0 +1,40 @@
+services:
+  app:
+    build: ./node
+    networks:
+      - appnet
+    volumes:
+      - ./node:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1-alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - appnet
+    depends_on:
+      - app
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: nodedb
+    networks:
+      - appnet
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+
+networks:
+  appnet:
+    driver: bridge
