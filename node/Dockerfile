@@ -3,7 +3,7 @@ FROM node:alpine
 WORKDIR /app
 
 COPY ***.json /app
-RUN npm ci
+RUN npm install
 
 COPY index.js /app
 

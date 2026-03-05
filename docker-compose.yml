@@ -5,6 +5,7 @@ services:
       - appnet
     volumes:
       - ./node:/app
+      - /app/node_modules
     depends_on:
       db:
         condition: service_healthy
